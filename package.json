@@ -1,0 +1,67 @@
+{
+  "name": "@cch137/every",
+  "version": "0.1.0",
+  "description": "Zero-dependency, wall-clock-aligned interval scheduler — every(\"5m\", fn).",
+  "license": "MIT",
+  "author": "cch137",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cch137/every.git"
+  },
+  "homepage": "https://github.com/cch137/every#readme",
+  "bugs": {
+    "url": "https://github.com/cch137/every/issues"
+  },
+  "keywords": [
+    "scheduler",
+    "interval",
+    "timer",
+    "clock",
+    "cron",
+    "cron-lite",
+    "tick",
+    "heartbeat",
+    "wall-clock",
+    "aligned",
+    "setinterval",
+    "recurring",
+    "every",
+    "drift",
+    "drift-correction",
+    "typescript",
+    "deno",
+    "edge",
+    "zero-dependency"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "DESIGN.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "release": "node bin/publish.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsdown": "^0.15.7",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}
