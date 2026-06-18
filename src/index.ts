@@ -27,5 +27,6 @@ export const everySecond = defaultClock.everySecond;
 export const everyMinute = defaultClock.everyMinute;
 export const everyHour = defaultClock.everyHour;
 export const everyDay = defaultClock.everyDay;
+export const onTick = defaultClock.onTick;
 export const start = defaultClock.start;
 export const stop = defaultClock.stop;

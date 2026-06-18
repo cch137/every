@@ -52,6 +52,13 @@ export interface LatencyInfo {
 
 export interface ClockOptions {
   /**
+   * Heartbeat rate for {@link Clock.onTick}, in ticks per second. Default `1`.
+   * `onTick` is sugar for `every` at the `1000 / tps` ms step, so values that
+   * divide 1000 evenly (1, 2, 4, 5, 8, 10, 20, 25, 50, 100 …) land on clean
+   * wall-clock boundaries. Does not affect other subscriptions.
+   */
+  tps?: number;
+  /**
    * Called once per wake-up when the timer fired noticeably later than its
    * scheduled boundary (event loop blocked, machine slept, throttled tab …).
    */

@@ -41,6 +41,19 @@ every("10s", doWork, {
 `interval` accepts `500ms` / `30s` / `5m` / `2h` / `1d` / `1h30m`, a number of
 milliseconds, or `{ days, hours, minutes, seconds, ms }`.
 
+### Heartbeat (`onTick`)
+
+`onTick` fires `tps` times per second (default `1`) — sugar for `every` at the
+`1000 / tps` ms step, same handler and options as the other helpers:
+
+```ts
+const clock = createClock({ tps: 10 }); // 10 ticks/sec
+clock.onTick((tick) => step(tick.delta), { preventOverlap: true });
+```
+
+Pick a `tps` that divides 1000 evenly (2, 4, 5, 10, 20, 50, 100 …) for clean
+boundaries.
+
 ### Isolated clocks
 
 The top-level helpers are bound to a shared default clock. For tests, multiple

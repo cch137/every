@@ -34,6 +34,7 @@ createClock(options?: ClockOptions): Clock
 interface Clock {
   every(interval, handler, options?): Unsubscribe
   everySecond / everyMinute / everyHour / everyDay (handler, options?): Unsubscribe
+  onTick(handler, options?): Unsubscribe
   start(): void
   stop(): void
   readonly size: number
@@ -42,8 +43,11 @@ interface Clock {
 
 - `interval`: `number`(ms) | `"500ms"|"30s"|"5m"|"2h"|"1d"|"1h30m"` | `{ days, hours, minutes, seconds, ms }`
 - `handler(tick)`: `tick = { t, delta, seq }`，不需要可忽略。
+- `onTick(handler, options?)`: 固定節拍心跳，每秒 `tps` 次。就是 `every(1000/tps ms)`
+  的語法糖，與其他 helper 共用同一組 handler/options，調用統一。次秒級精度與牆鐘對齊、
+  coalesce 等性質與一般訂閱完全相同。
 - `EveryOptions`: `mode`(Sync/MicroTask/MacroTask)、`preventOverlap`、`onError`、`align`。
-- `ClockOptions`: `onLatency`、`latencyThreshold`(預設 1500ms)、`autoStart`(預設 true)。
+- `ClockOptions`: `tps`(預設 1，`onTick` 心跳步長＝`1000/tps`ms)、`onLatency`、`latencyThreshold`(預設 1500ms)、`autoStart`(預設 true)。
 
 頂層 `every`/`everySecond`/`…`/`start`/`stop` 綁定到一個預設單例。
 

@@ -37,6 +37,12 @@ export interface Clock {
   everyMinute(handler: TickHandler, options?: EveryOptions): Unsubscribe;
   everyHour(handler: TickHandler, options?: EveryOptions): Unsubscribe;
   everyDay(handler: TickHandler, options?: EveryOptions): Unsubscribe;
+  /**
+   * Fixed-rate heartbeat: fires `tps` times per second (the clock's
+   * {@link ClockOptions.tps}, default 1). Sugar for `every` at the tick step,
+   * so it takes the same handler and options as the other helpers.
+   */
+  onTick(handler: TickHandler, options?: EveryOptions): Unsubscribe;
   /** Start the timer (no-op under autoStart, or if already started). */
   start(): void;
   /** Stop the timer. Subscriptions stay registered and resume on `start()`. */
@@ -60,6 +66,11 @@ function nextWallBoundary(now: number, intervalMs: number): number {
 export function createClock(options: ClockOptions = {}): Clock {
   const subs = new Set<Subscription>();
   const latencyThreshold = options.latencyThreshold ?? DEFAULT_LATENCY_THRESHOLD;
+  const tps = options.tps ?? 1;
+  if (!Number.isFinite(tps) || tps <= 0) {
+    throw new RangeError(`every: tps must be a positive number, got ${tps}`);
+  }
+  const tickMs = Math.max(1, Math.round(1000 / tps));
   let started = options.autoStart !== false;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -136,6 +147,9 @@ export function createClock(options: ClockOptions = {}): Clock {
     everyMinute: (handler, opts) => every(MINUTE, handler, opts),
     everyHour: (handler, opts) => every(HOUR, handler, opts),
     everyDay: (handler, opts) => every(DAY, handler, opts),
+    // The heartbeat is just an interval subscription at the tick step (`tps`/sec),
+    // so it shares the same handler signature and options as every other helper.
+    onTick: (handler, opts) => every(tickMs, handler, opts),
     start: () => {
       if (started) return;
       started = true;

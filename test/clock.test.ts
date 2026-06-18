@@ -110,6 +110,55 @@ test("everyMinute aligns to the 60s boundary", () => {
   });
 });
 
+test("onTick fires every second by default with the shared Tick payload", () => {
+  withTimers(() => {
+    const clock = createClock();
+    const ticks: Tick[] = [];
+    clock.onTick((tick) => { ticks.push(tick); });
+
+    mock.timers.tick(999);
+    assert.equal(ticks.length, 0, "no fire before the first boundary");
+
+    mock.timers.tick(1); // t = 1000
+    mock.timers.tick(1000); // t = 2000
+    assert.deepEqual(ticks.map((t) => t.t), [1000, 2000]);
+    assert.deepEqual(ticks.map((t) => t.seq), [1, 2]);
+  });
+});
+
+test("tps sets the heartbeat step: onTick every tick, everySecond every N ticks", () => {
+  withTimers(() => {
+    const clock = createClock({ tps: 10 }); // 100ms tick
+    let ticks = 0;
+    let secs = 0;
+    clock.onTick(() => { ticks++; });
+    clock.everySecond(() => { secs++; });
+
+    for (let i = 0; i < 10; i++) mock.timers.tick(100);
+    assert.equal(ticks, 10);
+    assert.equal(secs, 1);
+  });
+});
+
+test("onTick supports the same options (preventOverlap)", () => {
+  withTimers(() => {
+    const clock = createClock();
+    let starts = 0;
+    const pending = new Promise<void>(() => {}); // never settles
+    clock.onTick(() => { starts++; return pending; }, { preventOverlap: true });
+
+    mock.timers.tick(1000); // starts run 1
+    mock.timers.tick(1000); // skipped — run 1 still pending
+    mock.timers.tick(1000); // skipped
+    assert.equal(starts, 1);
+  });
+});
+
+test("invalid tps throws", () => {
+  assert.throws(() => createClock({ tps: 0 }), RangeError);
+  assert.throws(() => createClock({ tps: -1 }), RangeError);
+});
+
 test("interval strings resolve through every()", () => {
   withTimers(() => {
     const clock = createClock();
